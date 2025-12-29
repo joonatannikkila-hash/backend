@@ -24,7 +24,7 @@ app.get("/", (_req, res) => {
   res.send("BACKEND OK");
 });
 
-app.get("/api/tasks", async (_req, res) => {
+app.get("/tasks", async (_req, res) => {
   try {
     if (
       cachedTasks &&
