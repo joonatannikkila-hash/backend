@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { parse } from "csv-parse/sync";
 
 type Task = {
   id: string;
@@ -40,19 +41,21 @@ app.get("/tasks", async (_req, res) => {
     const response = await fetch(SHEET_URL);
     const csv = await response.text();
 
-    const lines = csv.trim().split("\n");
+    const records = parse(csv, {
+      skip_empty_lines: true,
+    });
 
-    const tasks: Task[] = lines
-      .slice(1)
-      .map((line) => {
-        const [id, text, type] = line.split(",");
+    const tasks: Task[] = records
+      .slice(1) // skip header row
+      .map((row: string[]) => {
+        const [id, text, type] = row;
 
         if (!id || !text || !type) return null;
 
         return {
-          id: id.trim(),
-          text: text.trim(),
-          type: type.trim(),
+          id: String(id).trim(),
+          text: String(text).trim(),
+          type: String(type).trim(),
         };
       })
       .filter((t): t is Task => t !== null);
